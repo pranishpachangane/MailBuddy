@@ -1,4 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+console.log("Current API_URL:", API_URL); // DEBUG: Check what the URL is
+console.log("All VITE envs:", import.meta.env); // DEBUG: Check all envs
 
 export const emailService = {
     // Fetch emails with optional filters
