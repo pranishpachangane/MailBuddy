@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { auth } from '../config/firebase';
 import { motion, AnimatePresence } from 'framer-motion';
+import { emailService } from '../services/emailService';
 
 const EmailAccountList = ({ refreshTrigger }) => {
     const [accounts, setAccounts] = useState([]);
@@ -14,11 +15,7 @@ const EmailAccountList = ({ refreshTrigger }) => {
                 const user = auth.currentUser;
                 if (!user) return; // Wait for auth
 
-                const response = await fetch(`http://localhost:8000/email-accounts?user_id=${user.uid}`);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch accounts');
-                }
-                const data = await response.json();
+                const data = await emailService.getAccounts(user.uid);
                 setAccounts(data);
             } catch (err) {
                 setError(err.message);
@@ -29,6 +26,8 @@ const EmailAccountList = ({ refreshTrigger }) => {
 
         fetchAccounts();
     }, [refreshTrigger]);
+
+    // ... (rest of loading/error states)
 
     if (loading) return (
         <div className="flex flex-col items-center justify-center py-10 space-y-3">
@@ -85,13 +84,7 @@ const EmailAccountList = ({ refreshTrigger }) => {
         }
 
         try {
-            const response = await fetch(`http://localhost:8000/email-accounts/${accountId}`, {
-                method: 'DELETE',
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to disconnect account');
-            }
+            await emailService.deleteAccount(accountId);
 
             // Remove from state locally
             setAccounts(prev => prev.filter(a => a.id !== accountId));

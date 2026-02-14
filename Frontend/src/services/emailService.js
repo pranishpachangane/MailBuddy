@@ -1,6 +1,4 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-console.log("Current API_URL:", API_URL); // DEBUG: Check what the URL is
-console.log("All VITE envs:", import.meta.env); // DEBUG: Check all envs
 
 export const emailService = {
     // Fetch emails with optional filters
@@ -133,6 +131,50 @@ export const emailService = {
             return await response.json();
         } catch (error) {
             console.error('Error fetching accounts:', error);
+            throw error;
+        }
+    },
+
+    // Connect new account
+    async connectAccount(userId, accountData) {
+        try {
+            const response = await fetch(`${API_URL}/email-accounts`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    ...accountData,
+                }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'Failed to connect account');
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Error connecting account:', error);
+            throw error;
+        }
+    },
+
+    // Delete account
+    async deleteAccount(accountId) {
+        try {
+            const response = await fetch(`${API_URL}/email-accounts/${accountId}`, {
+                method: 'DELETE',
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to disconnect account');
+            }
+
+            return true;
+        } catch (error) {
+            console.error('Error disconnecting account:', error);
             throw error;
         }
     },

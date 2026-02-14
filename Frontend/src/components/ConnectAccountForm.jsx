@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { auth } from '../config/firebase';
 import { motion, AnimatePresence } from 'framer-motion';
+import { emailService } from '../services/emailService';
 
 const ConnectAccountForm = ({ onAccountConnected }) => {
+    // ... (state matches existing)
     const [formData, setFormData] = useState({
         email: '',
         imap_server: '',
@@ -49,23 +51,8 @@ const ConnectAccountForm = ({ onAccountConnected }) => {
                 throw new Error("User not authenticated.");
             }
 
-            const response = await fetch('http://localhost:8000/email-accounts', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    user_id: user.uid,
-                    ...formData,
-                }),
-            });
+            await emailService.connectAccount(user.uid, formData);
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Failed to connect account');
-            }
-
-            const data = await response.json();
             setSuccess('Account connected!');
             setFormData({
                 email: '',
