@@ -1,12 +1,22 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-// Bypass ngrok browser warning for all fetch requests
+// Bypass ngrok browser warning for all fetch requests to our backend API only
 const originalFetch = window.fetch;
 window.fetch = function (url, options = {}) {
-    options.headers = {
-        ...options.headers,
-        'ngrok-skip-browser-warning': '69420'
-    };
+    const isApiRequest = typeof url === 'string' && (
+        url.startsWith('/') || 
+        url.includes(API_URL) || 
+        url.includes('ngrok-free.dev') || 
+        url.includes('127.0.0.1') || 
+        url.includes('localhost')
+    );
+    
+    if (isApiRequest) {
+        options.headers = {
+            ...options.headers,
+            'ngrok-skip-browser-warning': '69420'
+        };
+    }
     return originalFetch(url, options);
 };
 
