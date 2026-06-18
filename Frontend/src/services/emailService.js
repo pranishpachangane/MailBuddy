@@ -1,4 +1,14 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
+// Bypass ngrok browser warning for all fetch requests
+const originalFetch = window.fetch;
+window.fetch = function (url, options = {}) {
+    options.headers = {
+        ...options.headers,
+        'ngrok-skip-browser-warning': '69420'
+    };
+    return originalFetch(url, options);
+};
 
 export const emailService = {
     // Fetch emails with optional filters
